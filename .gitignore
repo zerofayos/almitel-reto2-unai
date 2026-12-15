@@ -1,0 +1,36 @@
+# Claves privadas y contenedores de claves: NUNCA al repo
+*.key
+*.p12
+*.pfx
+*.pem
+*.csr
+*.srl
+# Ficheros con contraseñas
+.env
+*.secret
+secrets/
+# Datos del servidor de correo (buzones, cuentas, logs)
+mail/docker-data/
+# Copias locales
+_respaldo_*/
+.tmp_ssm.*/
+*.nuevo
+para_cloudshell.zip
+# S/MIME: claves y .p12 de los directores
+ca/smime/*.key
+ca/smime/*.p12
+.tmp_smime.*/
+# FTP: usuarios (hashes) fuera del repo
+ftp/docker-data/
+para_cloudshell_ftp.zip
+*.antes_cambio_pass
+# Contraseñas: fichero privado
+_secretos/
+# CA antigua del día 1 (ya no se usa)
+ca/pki_dia1_antigua/
+para_cloudshell_dia9.zip
+# Notas para Claude (no son parte de la entrega)
+CONTEXTO.md
+PROMPT_*.txt
+# Copia limpia para subir a GitHub
+_github/
