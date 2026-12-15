@@ -45,4 +45,4 @@ done
 echo "   Estado: $S"
 txt aws ssm get-command-invocation --command-id "$C" --instance-id "$ID" --query StandardOutputContent
 [ "$S" = "Success" ] || txt aws ssm get-command-invocation --command-id "$C" --instance-id "$ID" --query StandardErrorContent
-echo ">> Pide a Pove:  ftp IN A 10.0.2.25   (zona zerofayos.internal)"
+echo ">> Pide a Gorka:  ftp IN A 10.0.2.25   (zona zerofayos.internal)"
