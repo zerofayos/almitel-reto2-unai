@@ -1,0 +1,13 @@
+; Registros para la zona zerofayos.internal en Bind9 (Pove)
+; IP fija de la EC2 del correo: 10.0.2.25 (se fija al lanzarla). SUBIR EL SERIAL del SOA.
+
+mail    IN  A     10.0.2.25
+@       IN  MX    10 mail.zerofayos.internal.
+
+; El MX apunta a un NOMBRE (con punto final), nunca a una IP; ese nombre necesita su registro A.
+; Comprobar y recargar:
+;   named-checkzone zerofayos.internal <fichero de la zona>
+;   rndc reload zerofayos.internal
+; Probar:  dig @10.0.2.20 mail.zerofayos.internal   y   dig @10.0.2.20 MX zerofayos.internal
+; En Tailscale (consola admin > DNS): "Split DNS" zerofayos.internal -> 10.0.2.20,
+; para que los portátiles resuelvan los nombres internos por la VPN.
