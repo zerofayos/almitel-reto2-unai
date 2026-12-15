@@ -29,4 +29,4 @@ openssl s_client -connect localhost:587 -starttls smtp -CAfile ../ca/pki/ca.crt 
 
 ## En AWS (EC2 + Docker)
 Ver `aws/README.md`: SSM Parameter Store para la config y la clave, EC2 `zerofayos-mail` (10.0.2.25)
-en la subred privada, acceso solo por la VPN de Pove.
+en la subred privada, acceso solo por la VPN de Gorka.
