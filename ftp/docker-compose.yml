@@ -1,0 +1,24 @@
+# FTPS (vsftpd). Arrancar:  docker compose up -d --build     Logs: docker compose logs -f
+# Mismo fichero en local y en la EC2. Variables (fichero .env junto a este):
+#   PASV_ADDRESS  IP que se anuncia en modo pasivo (local 127.0.0.1, EC2 10.0.2.25)
+#   CERT_DIR      carpeta con ftp.crt y ftp.key (local ../ca/pki, EC2 ./certs)
+services:
+  ftps:
+    build: .
+    image: almitel-ftps:1
+    container_name: ftps
+    hostname: ftp.zerofayos.internal
+    environment:
+      PASV_ADDRESS: ${PASV_ADDRESS:-127.0.0.1}
+    ports:
+      - "21:21"                   # control (AUTH TLS)
+      - "21100-21110:21100-21110" # datos en modo pasivo
+    volumes:
+      - ftp-data:/home/ftp        # carpetas de los usuarios
+      - ./docker-data/usuarios:/etc/vsftpd/usuarios:ro   # usuario:hash  (fuera del repo)
+      - ${CERT_DIR:-../ca/pki}/ftp.crt:/etc/vsftpd/certs/ftp.crt:ro
+      - ${CERT_DIR:-../ca/pki}/ftp.key:/etc/vsftpd/certs/ftp.key:ro
+    restart: always
+
+volumes:
+  ftp-data:
