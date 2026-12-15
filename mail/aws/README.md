@@ -1,15 +1,15 @@
 # Correo de AlmiTel en AWS (EC2 + Docker)
 
 Servidor: `docker-mailserver` (Postfix + Dovecot) en una EC2 de la subred privada, con el
-mismo `docker-compose.yml` que en local. Acceso solo por la VPN (Tailscale) de Pove.
+mismo `docker-compose.yml` que en local. Acceso solo por la VPN (Tailscale) de Gorka.
 
 ```
-Thunderbird ──Tailscale──► subnet router (Pove) ──VPC──► EC2 mail (10.0.2.25)
+Thunderbird ──Tailscale──► subnet router (Gorka) ──VPC──► EC2 mail (10.0.2.25)
                                                           └─ Docker: mailserver
                                                                25  SMTP entre servidores
                                                                587 envío (STARTTLS + login)
                                                                993 IMAPS (TLS implícito)
-Bind9 (Pove):  mail.zerofayos.internal A 10.0.2.25   ·   zerofayos.internal MX 10 mail.zerofayos.internal.
+Bind9 (Gorka):  mail.zerofayos.internal A 10.0.2.25   ·   zerofayos.internal MX 10 mail.zerofayos.internal.
 ```
 
 ## Ficheros de esta carpeta
@@ -22,7 +22,7 @@ Bind9 (Pove):  mail.zerofayos.internal A 10.0.2.25   ·   zerofayos.internal MX 
 | `user-data.sh` | EC2, primer arranque | Instala Docker y Compose, crea `/opt/mail/desplegar.sh` y lo ejecuta |
 | `desplegar.sh` | EC2 (`sudo /opt/mail/desplegar.sh`) | Baja la config de SSM y hace `docker compose up -d` |
 | `probar_cliente.sh` | Mi PC con Tailscale | DNS + TLS en 993, 587 y 25 |
-| `bind9_para_pove.txt` | Bind9 (Pove) | Registros `A mail` y `MX` |
+| `bind9_para_pove.txt` | Bind9 (Gorka) | Registros `A mail` y `MX` |
 
 ## Por qué así (para explicarlo)
 
@@ -57,7 +57,7 @@ cd ../mail   # ajustar mailserver.env con mailserver.env.recomendado
 | Salida a Internet | Instancia PAT `zerofayos-router` (10.0.1.10, iptables MASQUERADE). **Tiene que estar encendida** para instalar Docker y bajar la imagen |
 | Subnet router Tailscale | `zerofayos-vpn` 10.0.2.10 · SG `zerofayos-sg-vpn` · hace SNAT |
 | DNS | Bind9 10.0.2.20 · zona `zerofayos.internal` |
-| IP de la EC2 del correo | **10.0.2.25** (fija; confirmar con Pove que está libre) |
+| IP de la EC2 del correo | **10.0.2.25** (fija; confirmar con Gorka que está libre) |
 
 Dominio del correo: `zerofayos.internal` (el `.local` está reservado para mDNS y da problemas).
 
@@ -111,8 +111,8 @@ sudo docker compose exec mailserver setup email list
 ```
 La contraseña se teclea al pedirla (no en el comando), así no queda en el historial.
 
-### 7. DNS (Pove) y pruebas
-IP privada → `bind9_para_pove.txt` → Pove. Luego, conectado a Tailscale:
+### 7. DNS (Gorka) y pruebas
+IP privada → `bind9_para_pove.txt` → Gorka. Luego, conectado a Tailscale:
 ```bash
 cd unai/mail/aws && ./probar_cliente.sh      # Verify return code: 0 (ok) en 993, 587 y 25
 ```

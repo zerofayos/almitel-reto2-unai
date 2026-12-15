@@ -37,7 +37,7 @@ fi
 [ "$VPN_SG" != "None" ] || falla "no encuentro el grupo de seguridad $VPN_SG_NAME"
 
 PAT_STATE=$(txt aws ec2 describe-instances --filters "Name=private-ip-address,Values=$PAT_IP" --query 'Reservations[0].Instances[0].State.Name')
-[ "$PAT_STATE" = "running" ] || falla "el router PAT ($PAT_IP) está '$PAT_STATE': pide a Pove que lo encienda (sin él no hay Internet para Docker)"
+[ "$PAT_STATE" = "running" ] || falla "el router PAT ($PAT_IP) está '$PAT_STATE': pide a Gorka que lo encienda (sin él no hay Internet para Docker)"
 
 USADA=$(txt aws ec2 describe-network-interfaces --filters "Name=addresses.private-ip-address,Values=$MAIL_IP" "Name=vpc-id,Values=$VPC_ID" --query 'length(NetworkInterfaces)')
 [ "$USADA" = "0" ] || falla "la IP $MAIL_IP ya está en uso"

@@ -1,4 +1,4 @@
-; Registros para la zona zerofayos.internal en Bind9 (Pove)
+; Registros para la zona zerofayos.internal en Bind9 (Gorka)
 ; IP fija de la EC2 del correo: 10.0.2.25 (se fija al lanzarla). SUBIR EL SERIAL del SOA.
 
 mail    IN  A     10.0.2.25

@@ -4,7 +4,7 @@ set -uo pipefail
 HOST="mail.zerofayos.internal"
 CA="../../ca/pki/ca.crt"
 
-echo "== 1. DNS (Bind9 de Pove por la VPN)"
+echo "== 1. DNS (Bind9 de Gorka por la VPN)"
 # Se usa el resolutor de Windows (Resolve-DnsName): respeta el split DNS de Tailscale (reglas NRPT).
 # nslookup NO lo respeta: pregunta al DNS de la tarjeta de red (router de casa) y dice "Non-existent domain".
 powershell.exe -NoProfile -Command "Resolve-DnsName $HOST -Type A | Format-Table Name,IPAddress -AutoSize; Resolve-DnsName zerofayos.internal -Type MX | Format-Table Name,NameExchange,Preference -AutoSize" 2>&1 | tr -d '\r' | grep -v '^$' || echo "   NO RESUELVE (¿Tailscale conectado? ¿split DNS de zerofayos.internal?)"
