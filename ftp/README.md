@@ -23,7 +23,7 @@ Cada usuario ve como `/` su carpeta `/home/ftp/<usuario>` (de root, no escribibl
 ## Desplegar en AWS
 1. Git Bash: `./crear_usuario.sh ...` y tener `ca/pki/ftp.crt` + `ftp.key` (los crea `crear_ca.sh`).
 2. CloudShell (subir `ftp/` y los certificados): `REGION=us-east-1 ./subir_a_ssm.sh && ./abrir_ftp.sh`
-3. Pove: `ftp IN A 10.0.2.25`.
+3. Gorka: `ftp IN A 10.0.2.25`.
 4. Portátil con Tailscale: `./probar_cliente.sh empleado1` (sin DNS: `IP=10.0.2.25 ./probar_cliente.sh empleado1`)
 5. FileZilla: Cifrado **«Requiere FTP explícito sobre TLS»**, servidor `ftp.zerofayos.internal`, puerto 21,
    modo de transferencia **pasivo**. Aceptar/confiar en el certificado emitido por AlmiTel Root CA.
