@@ -14,7 +14,7 @@ Arquitectura y diagramas: [arquitectura.md](arquitectura.md). Teoría: [teoria_c
 ## 0. Requisitos
 - Git para Windows (incluye Git Bash y OpenSSL), Docker Desktop (solo para probar en local), Thunderbird, FileZilla.
 - Acceso al AWS Learner Lab del equipo (región us-east-1) y a la VPN Tailscale del equipo.
-- Red de Pove ya creada: VPC `zerofayos-vpc`, subred privada `zerofayos-privada`, router PAT encendido,
+- Red de Gorka ya creada: VPC `zerofayos-vpc`, subred privada `zerofayos-privada`, router PAT encendido,
   subnet router Tailscale con su grupo `zerofayos-sg-vpn`, Bind9 en 10.0.2.20.
 - Carpeta `unai/` del repositorio. **Nunca** se suben al repo: `*.key`, `*.p12`, `docker-data/`, zips de CloudShell
   (lo impide `.gitignore`).
@@ -50,9 +50,9 @@ Detalle completo: `mail/aws/README.md`.
    ```
    📦 `sudo docker exec mailserver setup email add director1@zerofayos.internal '<contraseña>' </dev/null; history -c`
    📦 `sudo docker exec mailserver setup email list </dev/null` y `sudo docker ps` → `(healthy)`.
-5. Pove: `mail IN A 10.0.2.25` y `@ IN MX 10 mail.zerofayos.internal.` (`mail/aws/bind9_para_pove.txt`).
+5. Gorka: `mail IN A 10.0.2.25` y `@ IN MX 10 mail.zerofayos.internal.` (`mail/aws/bind9_para_pove.txt`).
 6. 🖥️ Con Tailscale conectado: `cd mail/aws && ./probar_cliente.sh` → `Verify return code: 0 (ok)` en 993, 587, 25.
-   Capturas: [VPN, TLS y DNS de Pove](capturas/dia10_vpn_tls_dns.png) · [A, MX y TLS por nombre](capturas/dia10_correo_dns_tls.png).
+   Capturas: [VPN, TLS y DNS de Gorka](capturas/dia10_vpn_tls_dns.png) · [A, MX y TLS por nombre](capturas/dia10_correo_dns_tls.png).
 
 ## 3. FTPS en la misma EC2
 Detalle: `ftp/README.md`.
@@ -65,7 +65,7 @@ Detalle: `ftp/README.md`.
    cd ~/reto/ftp/aws && REGION=us-east-1 ./subir_a_ssm.sh && rm ../../ca/pki/ftp.key && ./abrir_ftp.sh
    ```
    Crea `zerofayos-sg-ftp`, lo añade a la EC2 y despliega con SSM Run Command (sin entrar en la máquina).
-4. Pove: `ftp IN A 10.0.2.25`.
+4. Gorka: `ftp IN A 10.0.2.25`.
 5. 🖥️ `cd ftp/aws && ./probar_cliente.sh empleado1` → 530 sin TLS, subida y listado con TLS, no sale de la jaula.
    Captura: [prueba FTPS con la contraseña nueva](capturas/dia10_ftps_prueba.png).
 
@@ -154,6 +154,9 @@ Enviar `acta.pdf` + `acta.pdf.p7s` en un correo firmado S/MIME. Ver `firma/READM
 | Credenciales: *Error retrieving metadata ... 500* en CloudShell | Fallo del servicio de credenciales de CloudShell en el Learner Lab | Learner Lab → AWS Details → AWS CLI → copiar a `~/.aws/credentials` en CloudShell (caducan con la sesión) |
 | `apt install thunderbird` falla en WSL | Es un snap | Thunderbird de Mozilla en `/opt` |
 | Thunderbird Linux avisa del certificado | Usa su almacén NSS, no el de Linux | Importar `ca.crt` en Thunderbird (o `policies.json`) |
+| CloudShell: `InvalidClientTokenId` | Credenciales viejas o cortadas al copiar (o se pegó otra cosa) | Recargar el Learner Lab (F5), copiar de nuevo AWS Details y comprobar con `awk -F= '{print NR": "$1}' ~/.aws/credentials` |
+| Chrome: «La conexión no es privada» con un certificado de nuestra CA | La CA no está en el almacén de Windows (solo en Thunderbird) | `certutil -user -addstore Root ca.crt` y reiniciar Chrome |
+| SSM Run Command: `--output truncated--` | La salida pasa de 24 000 caracteres (p. ej. `dnf install`) | Comprobar después con una orden corta (`rpm -q`, `systemctl is-active`) |
 | Ctrl+V no pega en la consola de Ubuntu | Terminal de Windows | Clic derecho o Ctrl+Shift+V |
 | `verificar.sh` da NO VÁLIDA con `Can't open "/dev/null"` | El openssl de Git Bash es de Windows y, con `MSYS_NO_PATHCONV=1`, `-out /dev/null` le llega sin traducir | Arreglado (14/12): se descarta la salida con `>/dev/null` de bash |
 | `Falta acta_MANIPULADA.pdf.p7s` | Por defecto busca `<doc>.p7s` | Pasar la firma del original: `./verificar.sh acta_MANIPULADA.pdf acta_reunion_directores.pdf.p7s` |
@@ -172,7 +175,27 @@ sobre el disco EBS, Docker arranca con el sistema (`systemctl enable docker`) y 
 Resultado del 10/12: 5 cuentas, 10 mensajes y 1 fichero FTP antes y después de los dos reinicios
 ([captura](capturas/dia9_prueba_recuperacion.png)); claves y usuarios en SSM como SecureString ([captura](capturas/dia9_ssm_securestring.png)).
 
-## 10. Lista de seguridad
+## 10. Webmin: panel web de administración (15/12)
+Webmin administra la EC2 desde el navegador (servicios, usuarios, logs, discos). Lo pidió Gorka para las máquinas del grupo.
+1. ☁️ Instalar sin entrar en la máquina (SSM Run Command). Amazon Linux 2023 usa `dnf`, no `apt`:
+   ```bash
+   aws ssm send-command --instance-ids <id> --document-name AWS-RunShellScript --parameters 'commands=[
+     "cd /tmp && curl -fsSLo webmin-setup-repo.sh https://raw.githubusercontent.com/webmin/webmin/master/webmin-setup-repo.sh",
+     "yes | sh webmin-setup-repo.sh", "dnf install -y webmin", "systemctl enable --now webmin"]'
+   ```
+   Comprobar: `rpm -q webmin` · `systemctl is-active webmin` · `ss -tlnp | grep 10000` (`miniserv.pl`) y que
+   `mailserver` y `ftps` siguen `Up`.
+2. ☁️ Puerto 10000 en `zerofayos-sg-mail` **solo desde `zerofayos-sg-vpn`** (nunca 0.0.0.0/0):
+   `aws ec2 authorize-security-group-ingress --group-id <sg-mail> --ip-permissions "IpProtocol=tcp,FromPort=10000,ToPort=10000,UserIdGroupPairs=[{GroupId=<sg-vpn>}]"`
+3. 📦 Contraseña del usuario `root` de Webmin sin que quede en pantalla ni en el historial (se apunta en `_secretos`):
+   `sudo bash -c 'read -rsp "Contraseña: " P; echo; /usr/libexec/webmin/changepass.pl /etc/webmin root "$P"'`
+4. Certificado de **nuestra CA** (el de `mail.zerofayos.internal`, leído de SSM) en `/etc/webmin/miniserv.pem`
+   (clave + certificado, `chmod 600`; copia del original en `miniserv.pem.original`) y `systemctl restart webmin`.
+5. 🖥️ Windows/Chrome usan el almacén de Windows, no el de Thunderbird: `certutil -user -addstore Root ca.crt` y reiniciar Chrome.
+6. Entrar en `https://mail.zerofayos.internal:10000` con Tailscale → sin aviso de certificado
+   ([captura](capturas/dia11_webmin_dashboard.png)).
+
+## 11. Lista de seguridad
 - [x] Ningún servicio con IP pública; solo accesibles por la VPN.
 - [x] Grupos de seguridad mínimos; SSH cerrado (SSM).
 - [x] TLS en todos los puertos (correo 993/587/25, FTP control y datos); TLS 1.2+.
@@ -180,4 +203,5 @@ Resultado del 10/12: 5 cuentas, 10 mensajes y 1 fichero FTP antes y después de 
 - [x] Contraseñas guardadas como hash (SHA512-crypt) en el servidor.
 - [x] `SPOOF_PROTECTION`: nadie envía como otro usuario. FTP: usuarios enjaulados, sin anónimos.
 - [x] Contraseñas fuertes y distintas: CA, cada buzón, cada .p12 (cambiadas el 10/12) y FTP (10/12).
+- [x] Webmin (10000) solo desde la VPN, con certificado de nuestra CA y contraseña fuera del repo.
 - [x] Ningún secreto en el repo (comprobado con `git add -A` en una copia: ni claves ni contraseñas).

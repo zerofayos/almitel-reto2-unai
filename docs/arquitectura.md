@@ -20,6 +20,7 @@ flowchart LR
         MS["Contenedor mailserver<br/>Postfix + Dovecot<br/>25 · 587 · 993"]
         FT["Contenedor ftps<br/>vsftpd<br/>21 · 21100-21110"]
         VOL[("Volúmenes Docker en EBS<br/>buzones · cola · ftp-data")]
+        WM["Webmin (en la EC2)<br/>HTTPS 10000"]
       end
     end
     SSM["SSM Parameter Store<br/>/almitel/mail/* · /almitel/ftp/*<br/>claves = SecureString (KMS)"]
@@ -29,6 +30,7 @@ flowchart LR
   FZ -- "Tailscale (WireGuard)" --> TS
   TS -- "SG: solo desde zerofayos-sg-vpn" --> MS
   TS --> FT
+  TS --> WM
   TS -. "DNS de zerofayos.internal<br/>(split DNS de Tailscale)" .-> DNS
   MS --- VOL
   FT --- VOL
@@ -43,6 +45,7 @@ flowchart LR
 | `zerofayos-sg-mail` | 587, 993 | `zerofayos-sg-vpn` (router de Tailscale) |
 | `zerofayos-sg-mail` | 25 | 10.0.0.0/16 (VPC) |
 | `zerofayos-sg-ftp` | 21, 21100-21110 | `zerofayos-sg-vpn` |
+| `zerofayos-sg-mail` | 10000 (Webmin) | `zerofayos-sg-vpn` |
 | — | 22 (SSH) | **cerrado**: administración con SSM Session Manager |
 
 ## 2. Cadena de confianza (PKI)

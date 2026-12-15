@@ -6,7 +6,7 @@
 | **Postfix** (MTA) | Recibe y envía correo por SMTP. Decide si un correo es para un buzón local o hay que entregarlo a otro servidor | Dentro del contenedor `docker-mailserver` |
 | **Dovecot** (MDA/IMAP) | Guarda los buzones y los sirve a los clientes por IMAP; también comprueba usuario y contraseña | Mismo contenedor; buzones en el volumen `mail-data` |
 | **Thunderbird** (MUA) | Cliente: envía por SMTP 587 y lee por IMAPS 993 | Portátiles de los directores, por la VPN |
-| **DNS (Bind9)** | `A mail` → IP del servidor; `MX` → qué servidor recibe el correo del dominio | Bind9 de Pove, zona `zerofayos.internal` |
+| **DNS (Bind9)** | `A mail` → IP del servidor; `MX` → qué servidor recibe el correo del dominio | Bind9 de Gorka, zona `zerofayos.internal` |
 
 Recorrido de un correo de director1 a director2:
 Thunderbird ─587 STARTTLS + login─► Postfix ─entrega local─► buzón de director2 (Dovecot) ─993 IMAPS─► Thunderbird de director2.

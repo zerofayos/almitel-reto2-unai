@@ -5,7 +5,7 @@ Abierto antes de empezar: Thunderbird con director1 y director2, Git Bash en `un
 ## 1. Qué he montado (30 s) · diagrama 1 de `arquitectura.md`
 «Soy el responsable del correo, el FTP y los certificados. Todo está en una EC2 sin IP pública en la subred
 privada, con dos contenedores Docker: docker-mailserver (Postfix + Dovecot) y vsftpd. Solo se llega por la VPN
-Tailscale de Pove, y los nombres `mail.` y `ftp.zerofayos.internal` los resuelve su Bind9. Los clientes son Thunderbird en Windows y en Linux (Ubuntu en WSL2, sin VirtualBox).»
+Tailscale de Gorka, y los nombres `mail.` y `ftp.zerofayos.internal` los resuelve su Bind9. Los clientes son Thunderbird en Windows y en Linux (Ubuntu en WSL2, sin VirtualBox).»
 
 ## 2. La CA (45 s) · diagrama 2
 «He creado una CA propia, AlmiTel Root CA. Firma tres tipos de certificado: el del servidor de correo, el del FTP
@@ -44,9 +44,11 @@ repudio, pero no confidencialidad.»
 | ¿Y si pierdes `ca.key`? | No se pueden emitir más certificados: habría que crear otra CA y reimportarla en todos. |
 | ¿Por qué modo pasivo? | El cliente abre la conexión de datos: funciona a través de NAT y VPN. |
 | ¿Dónde están las contraseñas? | En el servidor solo hashes SHA-512-crypt; las mías en un fichero fuera del repo. |
-| ¿Cómo resuelve tu PC `mail.zerofayos.internal`? | Split DNS de Tailscale: solo las consultas de `zerofayos.internal` van al Bind9 de Pove (10.0.2.20); el resto, por el DNS normal. |
+| ¿Cómo resuelve tu PC `mail.zerofayos.internal`? | Split DNS de Tailscale: solo las consultas de `zerofayos.internal` van al Bind9 de Gorka (10.0.2.20); el resto, por el DNS normal. |
 | ¿Por qué `nslookup` falla y Thunderbird no? | `nslookup` se salta la regla de split DNS de Windows; `Resolve-DnsName` y los programas sí la usan. |
 | ¿Qué es `require_ssl_reuse`? | La conexión de datos del FTP debe reutilizar la sesión TLS de la de control: nadie puede colarse en el canal de datos. |
 | Si cambias una contraseña FTP, ¿por qué no vale al momento? | El servidor solo tiene hashes y los carga al arrancar: hay que subir el hash nuevo (SSM) y reiniciar el contenedor. |
 | ¿Por qué no puedes recuperar una contraseña del servidor? | Un hash es de un solo sentido: se comprueba recalculándolo, no se puede descifrar. |
+| ¿Qué es Webmin y cómo lo has protegido? | Un panel web para administrar el servidor. Escucha en el 10000 solo desde la VPN, usa el certificado de nuestra CA y la contraseña no está en ningún comando ni en el repo. |
+| ¿Por qué Chrome avisaba y Thunderbird no? | Cada uno tiene su almacén de certificados: la CA estaba en Thunderbird pero no en Windows. Con `certutil` la añadí al de Windows. |
 | ¿Qué pasa si se termina la EC2? | Se borra el EBS y con él los buzones: para eso el snapshot. Reiniciarla no pierde nada (probado). |
